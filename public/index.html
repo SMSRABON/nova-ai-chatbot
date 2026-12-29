@@ -275,6 +275,20 @@ textarea::placeholder{color:var(--muted)}
   line-height: 1.4 !important;
 }
 
+
+/* Keep sidebar action buttons in two equal columns. */
+.sidebar .side-actions {
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  gap: 8px !important;
+}
+.sidebar .side-actions .soft-btn {
+  width: 100% !important;
+  min-width: 0 !important;
+  white-space: nowrap !important;
+  text-align: center !important;
+}
+
 </style>
 </head>
 <body>
