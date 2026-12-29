@@ -289,6 +289,22 @@ textarea::placeholder{color:var(--muted)}
   text-align: center !important;
 }
 
+
+/* Remove the unnecessary outer sidebar scrollbar; keep conversation-list scrolling. */
+.sidebar {
+  overflow: hidden !important;
+  scrollbar-width: none !important;
+}
+.sidebar::-webkit-scrollbar {
+  display: none !important;
+  width: 0 !important;
+  height: 0 !important;
+}
+.sidebar .history {
+  overflow-y: auto !important;
+  overflow-x: hidden !important;
+}
+
 </style>
 </head>
 <body>
