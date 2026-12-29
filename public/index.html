@@ -25,12 +25,14 @@
   --accent2:#079f98;--user:#eeecff;--shadow:0 18px 55px rgba(37,46,85,.08);
 }
 *{box-sizing:border-box}
-body{margin:0;min-height:100vh;background:radial-gradient(circle at 75% 0%,rgba(116,95,255,.13),transparent 30%),var(--bg);color:var(--text);font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+body{margin:0;width:100%;height:100vh;overflow:hidden;background:radial-gradient(circle at 75% 0%,rgba(116,95,255,.13),transparent 30%),var(--bg);color:var(--text);font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+@supports (height:100dvh){body{height:100dvh}}
 button,input,textarea,select{font:inherit}button{cursor:pointer}
 button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-.app{display:grid;grid-template-columns:285px minmax(0,1fr);gap:16px;max-width:1700px;margin:auto;padding:16px;min-height:100vh}
+.app{display:grid;grid-template-columns:285px minmax(0,1fr);gap:16px;width:100%;max-width:1700px;height:100vh;min-height:0;margin:auto;padding:16px;overflow:hidden}
+@supports (height:100dvh){.app{height:100dvh}}
 .sidebar,.main{background:var(--panel);border:1px solid var(--line);border-radius:22px;box-shadow:var(--shadow);min-width:0}
-.sidebar{padding:19px;display:flex;flex-direction:column;gap:17px;min-height:calc(100vh - 32px)}
+.sidebar{padding:19px;display:flex;flex-direction:column;gap:17px;height:calc(100vh - 32px);min-height:0;overflow-y:auto}
 .sidebar-heading{display:flex;justify-content:flex-end;margin-bottom:-10px}
 .close-sidebar{display:none}
 .sidebar-backdrop{display:none}
@@ -53,7 +55,7 @@ select{width:100%;color:var(--text);background:var(--panel2);border:1px solid va
 .side-actions{display:flex;gap:8px;flex-wrap:wrap}
 .soft-btn,.icon-btn{color:var(--muted);background:var(--panel2);border:1px solid var(--line);border-radius:11px;padding:9px 11px}
 .soft-btn:hover,.icon-btn:hover{color:var(--text);border-color:var(--accent)}
-.main{display:flex;flex-direction:column;min-height:calc(100vh - 32px);overflow:hidden}
+.main{display:flex;flex-direction:column;height:calc(100vh - 32px);min-height:0;min-width:0;overflow:hidden}
 .topbar{min-height:70px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 25px;gap:12px}
 .top-title{font-weight:780}.status{color:var(--muted);font-size:12px;display:flex;align-items:center;gap:7px;margin-top:3px}
 .dot{width:7px;height:7px;background:#40d6a2;border-radius:50%;box-shadow:0 0 10px #40d6a2}
@@ -61,7 +63,7 @@ select{width:100%;color:var(--text);background:var(--panel2);border:1px solid va
 .mobile-menu{display:inline-block}
 .app.sidebar-collapsed{grid-template-columns:minmax(0,1fr)}
 .app.sidebar-collapsed .sidebar{display:none}
-.chat{width:min(920px,100%);margin:0 auto;padding:30px 26px 22px;flex:1;overflow:auto;display:flex;flex-direction:column;gap:22px}
+.chat{width:min(920px,100%);min-height:0;margin:0 auto;padding:30px 26px 22px;flex:1;overflow:auto;display:flex;flex-direction:column;gap:22px}
 .welcome{text-align:center;margin:auto 0;padding:25px 10px}
 .welcome-orb{width:70px;height:70px;border-radius:24px;margin:0 auto 18px;font-size:31px}
 h1{margin:0;font-size:clamp(27px,4vw,40px);letter-spacing:-1.4px}
@@ -114,13 +116,15 @@ textarea::placeholder{color:var(--muted)}
 .error{color:#ff9aa6;font-size:12px;padding:11px 14px;border:1px solid #ff8d9b44;border-radius:10px;background:#ff8d9b0c}
 .empty-search{color:var(--muted);font-size:12px;padding:10px}
 @media(max-width:850px){
- .app{grid-template-columns:1fr;padding:8px;gap:8px}
- .sidebar{display:none;position:fixed;z-index:30;inset:8px auto 8px 8px;width:min(310px,88vw);min-height:0;overflow-y:auto}
+ .app{grid-template-columns:minmax(0,1fr);height:100vh;padding:8px;gap:8px}
+ @supports (height:100dvh){.app{height:100dvh}}
+ .sidebar{display:none;position:fixed;z-index:30;inset:8px auto 8px 8px;width:min(310px,88vw);height:auto;min-height:0;overflow-y:auto}
  .sidebar.open{display:flex}
  .close-sidebar{display:inline-grid;place-items:center}
  .sidebar-backdrop{display:block;position:fixed;inset:0;z-index:25;background:rgba(0,0,0,.48);opacity:0;visibility:hidden;transition:opacity .18s ease,visibility .18s ease}
  .sidebar-backdrop.visible{opacity:1;visibility:visible}
- .main{min-height:calc(100vh - 16px)}
+ .main{height:calc(100vh - 16px);min-height:0}
+ @supports (height:100dvh){.main{height:calc(100dvh - 16px)}}
  .mobile-menu{display:inline-block}
  .topbar{padding:0 13px;min-height:62px}
  .chat{padding:22px 13px 14px}
@@ -132,6 +136,30 @@ textarea::placeholder{color:var(--muted)}
  .icon-btn{width:35px;height:35px}.bubble{font-size:13px;padding:12px}
  .avatar{flex-basis:32px;height:32px}.bubble-wrap{max-width:calc(100% - 42px)}
  .side-actions>*{flex:1}
+}
+/* Keep the welcome screen compact on short browser windows. */
+@media(max-height:600px) and (min-width:851px){
+ .chat{padding-top:10px;padding-bottom:10px;gap:10px}
+ .welcome{padding:8px 10px}
+ .welcome-orb{width:48px;height:48px;border-radius:17px;margin-bottom:8px;font-size:23px}
+ h1{font-size:clamp(23px,3vw,32px);letter-spacing:-.8px}
+ .welcome p{margin:6px auto 12px;line-height:1.4}
+ .suggestions{gap:8px}
+ .suggestion{padding:9px 12px}
+ .suggestion small{margin-top:3px}
+}
+@media(max-height:600px) and (max-width:850px){
+ .chat{padding-top:8px;padding-bottom:8px;gap:10px}
+ .welcome{padding:8px}
+ .welcome-orb{width:46px;height:46px;border-radius:16px;margin-bottom:8px;font-size:22px}
+ h1{font-size:clamp(22px,5vw,29px);letter-spacing:-.7px}
+ .welcome p{margin:6px auto 10px;line-height:1.4}
+ .suggestions{gap:7px}
+ .suggestion{padding:9px 11px}
+ .suggestion small{margin-top:3px}
+ .composer-area{padding-top:6px;padding-bottom:5px}
+ .hint{margin-top:5px}
+ .credit{padding-top:5px;padding-bottom:7px}
 }
 @media print{
  body{background:#fff!important;color:#111!important}
@@ -147,6 +175,78 @@ textarea::placeholder{color:var(--muted)}
  .code-head{background:#eee!important;color:#333!important}
  .code-head button{display:none}
 }
+
+/* Welcome screen: fit its content inside the chat panel instead of scrolling. */
+.chat:has(.welcome) {
+  overflow: hidden !important;
+  justify-content: center !important;
+  gap: 0 !important;
+  padding: 8px 18px !important;
+}
+.chat:has(.welcome) .welcome {
+  width: 100% !important;
+  margin: 0 auto !important;
+  padding: 4px 8px !important;
+}
+.chat:has(.welcome) .welcome-orb {
+  width: 48px !important;
+  height: 48px !important;
+  border-radius: 16px !important;
+  margin: 0 auto 8px !important;
+  font-size: 23px !important;
+}
+.chat:has(.welcome) .welcome h1 {
+  font-size: clamp(25px, 3.4vw, 34px) !important;
+  line-height: 1.12 !important;
+  letter-spacing: -.9px !important;
+}
+.chat:has(.welcome) .welcome p {
+  margin: 7px auto 12px !important;
+  max-width: 500px !important;
+  line-height: 1.35 !important;
+  font-size: 13px !important;
+}
+.chat:has(.welcome) .suggestions {
+  width: 100% !important;
+  max-width: 650px !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  gap: 8px !important;
+}
+.chat:has(.welcome) .suggestion {
+  min-height: 0 !important;
+  padding: 9px 12px !important;
+  border-radius: 12px !important;
+  font-size: 13px !important;
+  line-height: 1.25 !important;
+}
+.chat:has(.welcome) .suggestion small {
+  margin-top: 3px !important;
+  font-size: 11px !important;
+  line-height: 1.2 !important;
+}
+@media (max-height: 500px) {
+  .chat:has(.welcome) { padding: 3px 12px !important; }
+  .chat:has(.welcome) .welcome-orb {
+    width: 36px !important; height: 36px !important;
+    border-radius: 12px !important; margin-bottom: 4px !important;
+    font-size: 19px !important;
+  }
+  .chat:has(.welcome) .welcome h1 {
+    font-size: 25px !important; line-height: 1.1 !important;
+  }
+  .chat:has(.welcome) .welcome p {
+    margin: 4px auto 7px !important;
+    font-size: 11px !important; line-height: 1.25 !important;
+  }
+  .chat:has(.welcome) .suggestions { gap: 5px !important; }
+  .chat:has(.welcome) .suggestion {
+    padding: 6px 9px !important; font-size: 11px !important;
+  }
+  .chat:has(.welcome) .suggestion small {
+    margin-top: 2px !important; font-size: 9px !important;
+  }
+}
+
 </style>
 </head>
 <body>
