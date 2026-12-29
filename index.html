@@ -332,6 +332,257 @@ textarea::placeholder{color:var(--muted)}
   white-space: nowrap !important;
 }
 
+
+/* Composer polish: integrated input and rounded send button. */
+.composer {
+  position: relative !important;
+  align-items: center !important;
+  gap: 8px !important;
+  padding: 7px 8px 7px 14px !important;
+  border: 1px solid var(--line) !important;
+  border-radius: 22px !important;
+  background: var(--panel2) !important;
+  box-shadow: 0 5px 18px rgba(0,0,0,.12) !important;
+  transition: border-color .18s ease, box-shadow .18s ease !important;
+}
+.composer:focus-within {
+  border-color: var(--accent) !important;
+  box-shadow: 0 0 0 3px rgba(139,124,255,.13), 0 5px 18px rgba(0,0,0,.12) !important;
+}
+.composer textarea {
+  display: block !important;
+  min-width: 0 !important;
+  min-height: 42px !important;
+  max-height: 160px !important;
+  padding: 10px 2px !important;
+  margin: 0 !important;
+  border: 0 !important;
+  outline: 0 !important;
+  box-shadow: none !important;
+  background: transparent !important;
+  resize: none !important;
+}
+.composer textarea:focus,
+.composer textarea:focus-visible {
+  outline: 0 !important;
+  border: 0 !important;
+  box-shadow: none !important;
+}
+.composer .send {
+  flex: 0 0 43px !important;
+  width: 43px !important;
+  height: 43px !important;
+  display: grid !important;
+  place-items: center !important;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 15px !important;
+  background: linear-gradient(135deg,#7665f0,#927eff) !important;
+  color: #fff !important;
+  box-shadow: 0 4px 12px rgba(118,101,240,.25) !important;
+}
+.composer .send:hover {
+  filter: brightness(1.08) !important;
+  transform: translateY(-1px) !important;
+}
+.composer .send:disabled {
+  opacity: .48 !important;
+  box-shadow: none !important;
+}
+@media (max-width: 500px) {
+  .composer { padding: 6px 7px 6px 12px !important; border-radius: 19px !important; }
+  .composer textarea { min-height: 39px !important; }
+  .composer .send { flex-basis: 39px !important; width: 39px !important; height: 39px !important; border-radius: 13px !important; }
+}
+
+
+/* Subtle ChatGPT-like scrollbars for sidebar and conversation history. */
+.sidebar,
+.sidebar .history {
+  scrollbar-width: thin !important;
+  scrollbar-color: rgba(148,162,191,.38) transparent !important;
+}
+.sidebar::-webkit-scrollbar,
+.sidebar .history::-webkit-scrollbar {
+  width: 6px !important;
+  height: 6px !important;
+}
+.sidebar::-webkit-scrollbar-track,
+.sidebar .history::-webkit-scrollbar-track {
+  background: transparent !important;
+  margin: 7px 0 !important;
+}
+.sidebar::-webkit-scrollbar-thumb,
+.sidebar .history::-webkit-scrollbar-thumb {
+  background: rgba(148,162,191,.32) !important;
+  border-radius: 20px !important;
+  border: 1px solid transparent !important;
+  background-clip: padding-box !important;
+}
+.sidebar::-webkit-scrollbar-thumb:hover,
+.sidebar .history::-webkit-scrollbar-thumb:hover {
+  background: rgba(148,162,191,.58) !important;
+  background-clip: padding-box !important;
+}
+
+
+/* Match the compact, quiet scrollbar appearance used in ChatGPT. */
+.sidebar .history {
+  scrollbar-width: thin !important;
+  scrollbar-color: #555b68 transparent !important;
+}
+.sidebar .history::-webkit-scrollbar {
+  width: 5px !important;
+  height: 5px !important;
+}
+.sidebar .history::-webkit-scrollbar-track {
+  background: transparent !important;
+  border: 0 !important;
+}
+.sidebar .history::-webkit-scrollbar-thumb {
+  min-height: 28px !important;
+  background: #555b68 !important;
+  border: 0 !important;
+  border-radius: 999px !important;
+}
+.sidebar .history::-webkit-scrollbar-thumb:hover {
+  background: #737b8b !important;
+}
+.sidebar .history::-webkit-scrollbar-button,
+.sidebar .history::-webkit-scrollbar-corner {
+  display: none !important;
+  width: 0 !important;
+  height: 0 !important;
+}
+
+
+/* Scrollbar thumb only: hide the visible side rail/track and end buttons. */
+.sidebar .history {
+  scrollbar-width: thin !important;
+  scrollbar-color: #777f8d transparent !important;
+  background: transparent !important;
+}
+.sidebar .history::-webkit-scrollbar {
+  width: 5px !important;
+  background: transparent !important;
+}
+.sidebar .history::-webkit-scrollbar-track,
+.sidebar .history::-webkit-scrollbar-track-piece {
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+}
+.sidebar .history::-webkit-scrollbar-thumb {
+  background: #777f8d !important;
+  border: 0 !important;
+  border-radius: 999px !important;
+  box-shadow: none !important;
+}
+.sidebar .history::-webkit-scrollbar-button,
+.sidebar .history::-webkit-scrollbar-corner,
+.sidebar .history::-webkit-resizer {
+  display: none !important;
+  background: transparent !important;
+  width: 0 !important;
+  height: 0 !important;
+}
+
+
+/* Apply the minimal scrollbar styling to the OUTER sidebar as well as history.
+   On narrow screens the sidebar itself becomes scrollable, so styling only
+   .history leaves the visible native rail and arrow buttons unchanged. */
+.sidebar,
+.sidebar.open {
+  scrollbar-width: thin !important;
+  scrollbar-color: #858b98 transparent !important;
+}
+.sidebar::-webkit-scrollbar,
+.sidebar.open::-webkit-scrollbar {
+  width: 6px !important;
+  height: 6px !important;
+  background: transparent !important;
+}
+.sidebar::-webkit-scrollbar-track,
+.sidebar::-webkit-scrollbar-track-piece,
+.sidebar.open::-webkit-scrollbar-track,
+.sidebar.open::-webkit-scrollbar-track-piece {
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+}
+.sidebar::-webkit-scrollbar-thumb,
+.sidebar.open::-webkit-scrollbar-thumb {
+  background: #858b98 !important;
+  border: 0 !important;
+  border-radius: 999px !important;
+  box-shadow: none !important;
+}
+.sidebar::-webkit-scrollbar-thumb:hover,
+.sidebar.open::-webkit-scrollbar-thumb:hover {
+  background: #a0a6b1 !important;
+}
+.sidebar::-webkit-scrollbar-button,
+.sidebar::-webkit-scrollbar-corner,
+.sidebar::-webkit-resizer,
+.sidebar.open::-webkit-scrollbar-button,
+.sidebar.open::-webkit-scrollbar-corner,
+.sidebar.open::-webkit-resizer {
+  display: none !important;
+  width: 0 !important;
+  height: 0 !important;
+  background: transparent !important;
+}
+
+
+/* Final sidebar correction:
+   The visible rail in the screenshot is the OUTER sidebar scrollbar.
+   Remove that scrollbar completely; keep scrolling only inside Recent Conversations. */
+.sidebar,
+.sidebar.open {
+  overflow-y: hidden !important;
+  overflow-x: hidden !important;
+  scrollbar-width: none !important;
+  -ms-overflow-style: none !important;
+}
+.sidebar::-webkit-scrollbar,
+.sidebar.open::-webkit-scrollbar {
+  display: none !important;
+  width: 0 !important;
+  height: 0 !important;
+}
+.sidebar .history {
+  min-height: 0 !important;
+  flex: 1 1 0 !important;
+  overflow-y: auto !important;
+  overflow-x: hidden !important;
+  scrollbar-width: thin !important;
+  scrollbar-color: #858b98 transparent !important;
+}
+.sidebar .history::-webkit-scrollbar {
+  display: block !important;
+  width: 5px !important;
+  height: 5px !important;
+}
+.sidebar .history::-webkit-scrollbar-track,
+.sidebar .history::-webkit-scrollbar-track-piece {
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+}
+.sidebar .history::-webkit-scrollbar-thumb {
+  background: #858b98 !important;
+  border: 0 !important;
+  border-radius: 999px !important;
+  box-shadow: none !important;
+}
+.sidebar .history::-webkit-scrollbar-button,
+.sidebar .history::-webkit-scrollbar-corner,
+.sidebar .history::-webkit-resizer {
+  display: none !important;
+  width: 0 !important;
+  height: 0 !important;
+}
+
 </style>
 </head>
 <body>
