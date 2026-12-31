@@ -41,7 +41,7 @@ app.post("/api/chat", async (req, res) => {
       });
     }
 
-    const { messages, personality = "helpful", memory = "", webSearch = false } = req.body ?? {};
+    const { messages, personality = "helpful", memory = "" } = req.body ?? {};
     if (!Array.isArray(messages) || messages.length === 0) {
       return res.status(400).json({ error: "Please send a message." });
     }
@@ -81,8 +81,7 @@ app.post("/api/chat", async (req, res) => {
       config: {
         systemInstruction,
         temperature: 0.7,
-        abortSignal: abort.signal,
-        ...(webSearch === true && { tools: [{ googleSearch: {} }] })
+        abortSignal: abort.signal
       }
     });
 
@@ -91,10 +90,7 @@ app.post("/api/chat", async (req, res) => {
       return res.status(502).json({ error: "The AI did not return text. Please try again." });
     }
 
-    const chunks = response.candidates?.[0]?.groundingMetadata?.groundingChunks ?? [];
-    const sources = chunks.filter((c) => c.web?.uri).slice(0, 5)
-      .map((c) => `- [${(c.web.title || "Source").replace(/[\[\]]/g, "")}](${c.web.uri})`);
-    res.json({ reply: sources.length ? `${answer}\n\n**Sources**\n${sources.join("\n")}` : answer });
+    res.json({ reply: answer });
   } catch (error) {
     console.error("Chat API error:", error);
     const message = error?.message || "Something went wrong while contacting Gemini.";
