@@ -583,6 +583,49 @@ textarea::placeholder{color:var(--muted)}
   height: 0 !important;
 }
 
+
+/* ChatGPT-like chat scrollbar placement:
+   make the scrolling chat area span the full main panel, while keeping
+   messages centered in the same ~920px reading column. */
+.main > .chat {
+  width: 100% !important;
+  max-width: none !important;
+  box-sizing: border-box !important;
+  margin-left: 0 !important;
+  margin-right: 0 !important;
+  padding-left: max(26px, calc((100% - 920px) / 2 + 26px)) !important;
+  padding-right: max(26px, calc((100% - 920px) / 2 + 26px)) !important;
+  scrollbar-width: thin !important;
+  scrollbar-color: #858b98 transparent !important;
+  scrollbar-gutter: stable !important;
+}
+.main > .chat::-webkit-scrollbar {
+  width: 6px !important;
+}
+.main > .chat::-webkit-scrollbar-track,
+.main > .chat::-webkit-scrollbar-track-piece {
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+}
+.main > .chat::-webkit-scrollbar-thumb {
+  background: #858b98 !important;
+  border: 0 !important;
+  border-radius: 999px !important;
+}
+.main > .chat::-webkit-scrollbar-button,
+.main > .chat::-webkit-scrollbar-corner {
+  display: none !important;
+  width: 0 !important;
+  height: 0 !important;
+}
+@media (max-width: 850px) {
+  .main > .chat {
+    padding-left: 13px !important;
+    padding-right: 13px !important;
+  }
+}
+
 </style>
 </head>
 <body>
