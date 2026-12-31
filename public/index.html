@@ -96,6 +96,8 @@ h1{margin:0;font-size:clamp(23px,4vw,30px);font-weight:600}
 .typing span:nth-child(2){animation-delay:.2s}
 .typing span:nth-child(3){animation-delay:.4s}
 @keyframes blink{to{opacity:.25}}
+.composer-area{position:relative}
+#toBottomBtn{position:absolute;bottom:calc(100% + 10px);left:50%;translate:-50% 0;z-index:5;width:36px;height:36px;border-radius:50%;border:1px solid var(--line);background:var(--soft);box-shadow:0 4px 14px #0004;animation:rise .2s ease}
 .composer-area{padding:0 16px env(safe-area-inset-bottom)}
 .composer,#fileChip{width:100%;max-width:768px;margin:0 auto}
 #fileChip{display:block;text-align:left;background:var(--soft);margin-bottom:6px}
@@ -104,7 +106,6 @@ h1{margin:0;font-size:clamp(23px,4vw,30px);font-weight:600}
 textarea{flex:1;min-width:0;resize:none;max-height:160px;border:0;background:transparent;padding:7px 6px;font-size:16px}
 textarea:focus-visible{outline:0}
 .tool,.send{flex:none;width:38px;height:38px;border-radius:50%}
-.tool.on{background:var(--hover);box-shadow:inset 0 0 0 1px var(--accent)}
 .send{border:0;background:var(--text);color:var(--bg)}
 .hint,.credit,.empty-search{text-align:center;font-size:11px;color:var(--muted);padding-top:6px}
 .credit{padding-bottom:8px}
@@ -172,7 +173,7 @@ textarea:focus-visible{outline:0}
       </div>
       <div class="top-actions">
         <button class="icon-btn" id="topThemeBtn" title="Toggle theme" aria-label="Toggle theme">☼</button>
-        <button class="icon-btn" id="topExportBtn" title="Export chat" aria-label="Export chat">↓</button>
+        <button class="icon-btn" id="shareBtn" title="Share link" aria-label="Share link"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/></svg></button>
         <button class="icon-btn" id="topNewBtn" title="New chat" aria-label="New chat">＋</button>
       </div>
     </header>
@@ -192,11 +193,11 @@ textarea:focus-visible{outline:0}
     </section>
 
     <div class="composer-area">
+      <button id="toBottomBtn" type="button" title="Scroll to bottom" aria-label="Scroll to bottom" hidden>↓</button>
       <button class="soft-btn" id="fileChip" type="button" hidden></button>
       <form class="composer" id="chatForm">
         <input type="file" id="fileInput" hidden accept="image/png,image/jpeg,image/webp,application/pdf,.txt,.md,.csv,.json,.js,.py,.java,.c,.cpp,.html,.css">
         <button class="tool" id="attachBtn" type="button" title="Attach file" aria-label="Attach file">📎</button>
-        <button class="tool" id="webBtn" type="button" title="Web search" aria-label="Web search" aria-pressed="false">🌐</button>
         <textarea id="prompt" rows="1" placeholder="Message Nova AI..." aria-label="Your message"></textarea>
         <button class="send" id="sendBtn" type="submit" aria-label="Send message">➤</button>
       </form>
@@ -212,7 +213,7 @@ const chatEl = $("chat"), promptEl = $("prompt"), form = $("chatForm");
 const sendBtn = $("sendBtn"), historyEl = $("history");
 const STORAGE_KEY = "nova-ai-conversations-v1";
 let conversations = loadConversations(), activeId = null, busy = false;
-let lastRequest = null, pending = null, controller = null, webSearch = false;
+let lastRequest = null, pending = null, controller = null;
 
 function loadConversations(){
   try{
@@ -360,7 +361,7 @@ async function requestAI(conversation,{regenerate=false}={}){
   try{
     const response=await fetch("/api/chat",{
       method:"POST",headers:{"Content-Type":"application/json"},
-      body:JSON.stringify({messages,personality:$("personality").value,memory:readMemory(),webSearch}),
+      body:JSON.stringify({messages,personality:$("personality").value,memory:readMemory()}),
       signal:controller.signal
     });
     let data={};
@@ -425,7 +426,37 @@ function exportPDF(){
   document.title=`${c.title||"Nova AI Chat"} - Nova AI`;
   window.print();
 }
-function exportCurrent(){exportText();}
+async function pack(obj){
+  const stream=new Blob([JSON.stringify(obj)]).stream().pipeThrough(new CompressionStream("gzip"));
+  let s="";new Uint8Array(await new Response(stream).arrayBuffer()).forEach(b=>s+=String.fromCharCode(b));
+  return btoa(s).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
+}
+async function unpack(text){
+  const bytes=Uint8Array.from(atob(text.replace(/-/g,"+").replace(/_/g,"/")),ch=>ch.charCodeAt(0));
+  return JSON.parse(await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream("gzip"))).text());
+}
+async function shareChat(){
+  const c=activeConversation();
+  if(!c?.messages.length){alert("There is no conversation to share.");return;}
+  const data={t:c.title,m:c.messages.map(m=>[m.role==="assistant"?1:0,m.content||`📎 ${m.file?.name}`])};
+  const url=`${location.origin}${location.pathname}#share=${await pack(data)}`;
+  try{
+    if(navigator.share)await navigator.share({title:c.title,url});
+    else{await navigator.clipboard.writeText(url);alert("Share link copied.");}
+  }catch(err){if(err.name!=="AbortError")prompt("Copy this link:",url);}
+}
+async function importShared(){
+  const match=location.hash.match(/^#share=([\w-]+)$/);if(!match)return;
+  history.replaceState(null,"",location.pathname);
+  try{
+    const data=await unpack(match[1]);
+    const messages=data.m.filter(x=>typeof x[1]==="string").map(x=>({role:x[0]?"assistant":"user",content:x[1]}));
+    activeId=makeId();
+    conversations.push({id:activeId,title:String(data.t||"Shared chat").slice(0,60),messages,updatedAt:Date.now()});
+    saveConversations();renderChat();
+  }catch{alert("This share link is broken or incomplete.");}
+}
+window.addEventListener("hashchange",importShared);
 function setSendState(){
   sendBtn.textContent=busy?"■":"➤";sendBtn.setAttribute("aria-label",busy?"Stop generating":"Send message");
 }
@@ -436,9 +467,6 @@ function readMemory(){try{return localStorage.getItem("nova-ai-memory")||"";}cat
 $("memoryBtn").onclick=()=>{
   const t=prompt("What should Nova remember about you? (leave empty to clear)",readMemory());
   if(t!==null)try{localStorage.setItem("nova-ai-memory",t.slice(0,2000));}catch{}
-};
-$("webBtn").onclick=()=>{
-  webSearch=!webSearch;$("webBtn").classList.toggle("on",webSearch);$("webBtn").setAttribute("aria-pressed",webSearch);
 };
 $("attachBtn").onclick=()=>$("fileInput").click();
 $("fileChip").onclick=()=>setFile(null);
@@ -516,10 +544,18 @@ function toggleTheme(){
   try{localStorage.setItem("nova-ai-theme",next);}catch{}
 }
 $("themeBtn").onclick=toggleTheme;$("topThemeBtn").onclick=toggleTheme;
-$("exportTxtBtn").onclick=exportText;$("exportPdfBtn").onclick=exportPDF;$("topExportBtn").onclick=exportCurrent;
+$("exportTxtBtn").onclick=exportText;$("exportPdfBtn").onclick=exportPDF;$("shareBtn").onclick=shareChat;
 try{document.documentElement.dataset.theme=localStorage.getItem("nova-ai-theme")||"dark";}catch{}
 document.querySelectorAll("[data-prompt]").forEach(b=>b.addEventListener("click",()=>{promptEl.value=b.dataset.prompt;sendMessage();}));
 renderHistory();renderChat();
+function updateToBottom(){
+  $("toBottomBtn").hidden=!!chatEl.querySelector(".welcome")||chatEl.scrollHeight-chatEl.scrollTop-chatEl.clientHeight<80;
+}
+chatEl.addEventListener("scroll",updateToBottom);
+window.addEventListener("resize",updateToBottom);
+new MutationObserver(updateToBottom).observe(chatEl,{childList:true});
+$("toBottomBtn").onclick=()=>chatEl.scrollTo({top:chatEl.scrollHeight,behavior:"smooth"});
+updateToBottom();importShared();
 </script>
 </body>
 </html>
